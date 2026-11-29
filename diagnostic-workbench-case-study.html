@@ -169,6 +169,23 @@ function render(){const fixture=fixtures[scenario.value],p=Number(threshold.valu
 threshold.addEventListener('change',render);scenario.addEventListener('change',render);render();
 })();
 </script>
+<section id="collection-native-acceptance-matrix" aria-labelledby="native-collection-title">
+<p class="eyebrow">29 November 2026 · native acceptance design · SOURCE-ONLY</p>
+<h3 id="native-collection-title">Two engagements, one consistent collection contract</h3>
+<p>Before promoting a configuration-driven collection change, prove the same template revision behaves predictably across independent engagements, with replay, access and rollback controls. The matrix below is a reviewable test design; its synthetic receipt validator has been exercised offline, not in ServiceNow.</p>
+<div class="grid"><article class="boundary-lane"><span class="lane-tag">Engagement A · synthetic</span><h4>Primary acceptance</h4><p>Eligible evidence, duplicate import, conflicting receipt, stale template revision and rollback.</p></article><article class="boundary-lane"><span class="lane-tag">Engagement B · synthetic</span><h4>Isolation acceptance</h4><p>Independent eligible receipt; attempted use of another engagement's evidence is denied without exposing foreign records.</p></article><article class="boundary-lane ki"><span class="lane-tag">Independent reviewer</span><h4>Security and release gate</h4><p>Verify the actual server-side restricted persona, immutable source and template identity, and the operator/reviewer boundary.</p></article></div>
+<div class="proof-table"><table><caption>Native acceptance matrix — expected results only</caption><thead><tr><th scope="col">Case</th><th scope="col">Expected result</th><th scope="col">Native status</th></tr></thead><tbody>
+<tr><th scope="row">A · eligible receipt</th><td>One candidate, no completed rows</td><td>NOT RUN</td></tr>
+<tr><th scope="row">B · independent eligible receipt</th><td>One independent candidate, no completed rows</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Cross-engagement attempt</th><td>Denied, no foreign rows disclosed</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Identical replay</th><td>One candidate, no inflation</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Conflicting receipt</th><td>HOLD; zero candidate credit</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Stale template revision</th><td>HOLD; no credit against the active revision</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Restricted persona</th><td>Denied; no candidate or completed rows</td><td>NOT RUN</td></tr>
+<tr><th scope="row">Rollback</th><td>Restore baseline; zero residual candidate credit</td><td>NOT RUN</td></tr>
+</tbody></table></div>
+<p class="note"><strong>Native coverage: 0 of 8 · Release HOLD.</strong> The private offline receipt contract accepts synthetic fixtures only and cannot certify native execution, package integrity, effective ACLs, independent review or publication approval. No screenshots or customer data are included. <a href="releases/2026-11-29-two-engagement-acceptance.md">Read the acceptance release note</a>.</p>
+</section>
 <p class="note"><strong>Acceptance boundary:</strong> Native Incident routing, ATF, live collectors, restricted-persona ACL tests, operational acceptance and production verification remain unestablished. No real customer data or screenshots are included. <a href="releases/2026-11-26-incident-pilot-evidence.md">Read the sanitised release note</a>.</p>
 </section>
 <section id="evidence"><h2>Evidence register &amp; verification</h2><div id="dev-verification-checkpoint" class="card" aria-labelledby="dev-checkpoint-title">
