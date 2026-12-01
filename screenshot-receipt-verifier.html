@@ -104,6 +104,11 @@ function readPNG(bytes){
 }
 function checkReceipt(r,dimensions){
  requireCheck(r&&typeof r==="object"&&!Array.isArray(r),"Receipt must be a JSON object.");
+ const fields=["schema","exported_file","sha256","dimensions_px","redaction_area_count","generated_utc","evidence_class","publication_status","publication_approved","service_now_dev_verified","service_now_production_verified","independent_export_review","warning"];
+ const exactKeys=(obj,keys)=>obj&&typeof obj==="object"&&!Array.isArray(obj)&&Object.keys(obj).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k));
+ requireCheck(exactKeys(r,fields),"Unexpected or missing receipt fields.");
+ requireCheck(exactKeys(r.dimensions_px,["width","height"]),"Unexpected or missing dimension fields.");
+ requireCheck(r.warning==="A digest proves only the identity of exported bytes. This receipt is not a confidentiality assessment, publication approval or ServiceNow runtime verification.","Receipt warning does not match the export contract.");
  requireCheck(r.schema==="servicenow-portfolio-redacted-image-receipt/v1","Unsupported receipt schema.");
  requireCheck(typeof r.sha256==="string"&&/^[a-f0-9]{64}$/.test(r.sha256),"Receipt SHA-256 must be 64 lowercase hexadecimal characters.");
  requireCheck(r.dimensions_px&&r.dimensions_px.width===dimensions.width&&r.dimensions_px.height===dimensions.height,"Receipt dimensions do not match the PNG header.");
@@ -112,7 +117,7 @@ function checkReceipt(r,dimensions){
  requireCheck(r.service_now_dev_verified===false&&r.service_now_production_verified===false,"Receipt contains an unsupported ServiceNow runtime claim.");
  requireCheck(r.evidence_class==="SOURCE-ONLY TOOL OUTPUT","Unexpected evidence classification.");
  requireCheck(r.exported_file==="workbench-redacted-review.png","Unexpected receipt export identity.");
- requireCheck(typeof r.generated_utc==="string"&&!Number.isNaN(Date.parse(r.generated_utc)),"Missing receipt generation date.");
+ requireCheck(typeof r.generated_utc==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(r.generated_utc)&&!Number.isNaN(Date.parse(r.generated_utc))&&new Date(r.generated_utc).toISOString()===r.generated_utc,"Invalid canonical UTC receipt date.");
 }
 button.addEventListener("click",async function(){
  const imageFile=png.files&&png.files[0],receiptFile=receipt.files&&receipt.files[0],token=++generation;
@@ -128,8 +133,9 @@ button.addEventListener("click",async function(){
   if(token!==generation)return;
   const bytes=new Uint8Array(raw),dim=readPNG(bytes);
   $("png-dimensions").textContent=dim.width+" × "+dim.height+" px";
-  const r=JSON.parse(jsonText);$("expected-digest").textContent=typeof r.sha256==="string"?r.sha256:"Invalid digest";
+  const r=JSON.parse(jsonText);
   checkReceipt(r,dim);
+  $("expected-digest").textContent=r.sha256;
   $("publication-state").textContent="HOLD · Independent visual review REQUIRED · No runtime verification";
   const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",raw)),b=>b.toString(16).padStart(2,"0")).join("");
   if(token!==generation)return;
