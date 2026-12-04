@@ -53,7 +53,9 @@ class DiagnosticGuideContract(unittest.TestCase):
                       '.diag-step[hidden]{display:none}','@media(max-width:720px)'):
             self.assertIn(token,PAGE)
         self.assertEqual(GUIDE.count('class="diag-review"'),10)
-        self.assertIn('No fresh DEV-VERIFIED or PRODUCTION-VERIFIED execution',GUIDE)
+        # Historical application metadata is explicitly separate from fresh functional acceptance.
+        self.assertIn('dated administrator metadata observation above is separate from this rehearsal',GUIDE)
+        self.assertIn('No fresh DEV-VERIFIED functional execution, PRODUCTION-VERIFIED execution, native integration, live collection or original screenshots are claimed.',GUIDE)
 
     def test_offline_export_is_permanently_not_run(self):
         for token in ("NOT RUN | HOLD","evidence_class=SOURCE-ONLY",
