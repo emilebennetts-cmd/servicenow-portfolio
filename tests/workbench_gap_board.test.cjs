@@ -78,19 +78,39 @@ test("three CSS-only interface storyboards are individually labelled and map to 
   assert.doesNotMatch(page,/<script[^>]+src=/i);
 });
 
-test("five-row release reconciliation exports an unresolved conflict, never a DEV certification",()=>{
+test("eight-row release reconciliation distinguishes metadata observations from native acceptance",()=>{
   const h=harness();
   assert.equal(h.nodes["lineage-download"].disabled,false);
   h.nodes["lineage-download"].click();
   const rows=h.captured.blob.trim().split("\r\n");
-  assert.equal(rows.length,6);
-  assert.ok(rows[0].includes("independent_reviewer"));
-  assert.ok(rows.slice(1).every(row=>row.includes('"NOT RUN","HOLD"')));
-  assert.ok(rows.slice(1).every(row=>row.endsWith(',"","","","",""')));
-  assert.ok(rows.some(row=>row.includes('OBS-OCT06-DEL')&&row.includes('4.22.2')));
-  assert.ok(rows.some(row=>row.includes('OBS-OCT06-DIA')&&row.includes('0.4.2')));
-  assert.ok(rows.some(row=>row.includes('contradicts')));
-  assert.doesNotMatch(h.captured.blob,/DEV-VERIFIED|PRODUCTION-VERIFIED|APPROVED|PASSED/);
+  assert.equal(rows.length,9);
+  assert.equal(rows[0],"observation_id,record_date,application,documented_version,evidence_classification,document_type,conflict_note,native_result,release_decision,target_scope,target_version,executor_role,execution_utc,independent_reviewer");
+  // Parse quoted fields, including commas and escaped quotes in observation notes.
+  const parse=row=>{
+    const matches=[...row.matchAll(/(?:^|,)"((?:[^"]|"")*)"/g)];
+    assert.equal(matches.map(m=>m[0]).join(""),row);
+    return matches.map(m=>m[1].replace(/""/g,'"'));
+  };
+  const data=rows.slice(1).map(parse);
+  assert.ok(data.every(row=>row.length===14));
+  assert.deepEqual(data.map(row=>row[0]),["OBS-SEP30","OBS-OCT05","OBS-OCT06-DEL","OBS-OCT06-DIA","OBS-OCT19","OBS-NOV25-DEL","OBS-NOV25-DIA","OBS-NOV25-CMDB"]);
+  assert.ok(data.every(row=>row[8]==="HOLD"&&row.slice(9).every(field=>field==="")));
+  assert.deepEqual(data.slice(0,5).map(row=>[row[0],row[3],row[4],row[7]]),[
+    ["OBS-SEP30","4.5.1","DEV-REPORTED","NOT RUN"],
+    ["OBS-OCT05","4.20.0","DEV-REPORTED","NOT RUN"],
+    ["OBS-OCT06-DEL","4.22.2","DEV-REPORTED","NOT RUN"],
+    ["OBS-OCT06-DIA","0.4.2","DEV-REPORTED","NOT RUN"],
+    ["OBS-OCT19","4.22.2","SOURCE-ONLY","NOT RUN"]
+  ]);
+  assert.match(data[2][6],/contradicts/);
+  assert.deepEqual(data.slice(5).map(row=>[row[0],row[1],row[2],row[3],row[4],row[7]]),[
+    ["OBS-NOV25-DEL","2026-11-25","Delivery","4.22.2","DEV-VERIFIED","METADATA OBSERVED ONLY"],
+    ["OBS-NOV25-DIA","2026-11-25","Diagnostic","0.0.1","DEV-VERIFIED","METADATA OBSERVED ONLY"],
+    ["OBS-NOV25-CMDB","2026-11-25","CMDB Diagnostics","1.2.2","DEV-VERIFIED","METADATA OBSERVED ONLY"]
+  ]);
+  assert.match(data[5][6],/package equality unproven/);
+  assert.match(data[7][6],/effective ACL outcome untested/);
+  assert.doesNotMatch(h.captured.blob,/PRODUCTION-VERIFIED|"APPROVED"|"PASSED"/);
   assert.ok(h.captured.clicked&&h.captured.revoked);
-  assert.match(h.nodes["lineage-status"].textContent,/no native acceptance certified/);
+  assert.match(h.nodes["lineage-status"].textContent,/Eight observations exported; dated metadata is not native acceptance/);
 });
