@@ -25,6 +25,18 @@
 .diag-disclaimer p{color:#ffe8c9}
 @media(max-width:720px){.diag-guide{padding:1rem}.diag-grid{grid-template-columns:1fr}.diag-controls{display:grid}.diag-controls label,.diag-controls button{width:100%}}
 @media print{.diag-controls{display:none}.diag-step[hidden]{display:block}.diag-grid{grid-template-columns:1fr}.diag-guide{background:#fff;color:#111}.diag-step{background:#fff;color:#111}.diag-step p{color:#222}}
+
+/* Responsive regression: shrink intrinsic control/grid widths, keep table scroll local. */
+.wrap,.card,.boundary-lane,.diag-guide,.diag-step,.proof-table{min-width:0;max-width:100%}
+.card,.boundary-lane,.diag-step,.node{overflow-wrap:anywhere}
+.diag-controls label{min-width:0;max-width:100%}
+.diag-controls select,.diag-controls button{min-width:0;max-width:100%;white-space:normal}
+@media(max-width:720px){
+ .grid,.boundary-map,.diag-grid,.diag-controls{grid-template-columns:minmax(0,1fr)}
+ .diag-controls label{grid-template-columns:minmax(0,1fr)}
+ .diag-controls select,.diag-controls button{width:100%}
+ .proof-table{width:100%;overflow-x:auto}
+}
 </style></head><body><a class="skip" href="#main">Skip to main content</a><header><div class="wrap"><div class="eyebrow">Technical case study · source-backed</div><h1>Diagnostic Workbench: from platform signals to reviewed findings</h1><p class="lead">An evidence-governed assessment approach for ServiceNow consulting: structured discovery, read-only diagnostics, traceable findings and human approval.</p><nav aria-label="Page navigation"><a href="./">Portfolio home</a><a href="workbench-architecture-gallery.html">Architecture gallery</a><a href="diagnostic-delivery-handoff-contract.html">Governed handoff contract</a><a href="cmdb-ire-assurance.html">CMDB / IRE deep dive</a><a href="reusable-delivery-patterns-case-study.html">Delivery patterns</a><a href="#native-ki-inventory">DEV inventory</a><a href="#incident-dev-pilot">Incident DEV pilot</a><a href="#implementation">Implementation map</a><a href="#diagnostic-operator">Operator rehearsal</a><a href="#evidence">Evidence</a><a href="delivery-release-evolution.html#release-evidence-reconciliation">Release claim reconciliation</a></nav></div></header>
 <main id="main" tabindex="-1" class="wrap">
 <section id="evidence-route" aria-labelledby="route-heading">
