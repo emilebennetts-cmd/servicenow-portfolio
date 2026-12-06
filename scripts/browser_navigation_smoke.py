@@ -433,7 +433,8 @@ def check_screenshot_receipt_verifier(browser, width):
             "evidence_class":"SOURCE-ONLY TOOL OUTPUT",
             "publication_status":"HOLD","publication_approved":False,
             "service_now_dev_verified":False,"service_now_production_verified":False,
-            "independent_export_review":"REQUIRED"
+            "independent_export_review":"REQUIRED",
+            "warning":"A digest proves only the identity of exported bytes. This receipt is not a confidentiality assessment, publication approval or ServiceNow runtime verification."
         }
         page.locator("#png-file").set_input_files(
             {"name":"redacted-synthetic.png","mimeType":"image/png","buffer":data})
@@ -451,6 +452,29 @@ def check_screenshot_receipt_verifier(browser, width):
                 f"{width}px: verifier did not hash actual PNG bytes")
         require("HOLD" in page.locator("#publication-state").inner_text(),
                 f"{width}px: publication HOLD not displayed")
+        # Current exporter contract: the warning is mandatory, not cosmetic.
+        def reject_raw_receipt(raw, expected):
+            page.locator("#receipt-file").set_input_files(
+                {"name":"review.receipt.json","mimeType":"application/json",
+                 "buffer":raw.encode("utf-8")})
+            page.locator("#verify").click()
+            page.wait_for_function("""() => document.getElementById('status').dataset.kind !== 'pending'""")
+            require(page.locator("#status").get_attribute("data-kind")=="fail"
+                    and expected in page.locator("#explanation").inner_text(),
+                    f"{width}px: receipt validation did not reject {expected}")
+            require(page.locator("#expected-digest").inner_text()=="Not checked",
+                    f"{width}px: unvalidated receipt digest displayed")
+        missing={k:v for k,v in receipt.items() if k!="warning"}
+        reject_raw_receipt(json.dumps(missing), "Unexpected or missing receipt fields")
+        reject_raw_receipt(json.dumps({**receipt,"warning":"Approved for publication"}), "Receipt warning")
+        reject_raw_receipt(json.dumps(receipt)[:-1]+', "publication_approved": false}', "Duplicate JSON member")
+        nested=json.dumps(receipt).replace('"width": 80', '"width": 80, "width": 80', 1)
+        reject_raw_receipt(nested, "Duplicate JSON member")
+        load_receipt(receipt)
+        page.locator("#verify").click()
+        page.wait_for_function("""() => document.getElementById('status').dataset.kind !== 'pending'""")
+        require(page.locator("#status").get_attribute("data-kind")=="match",
+                f"{width}px: valid receipt did not recover after malformed inputs")
         # A forged receipt can match altered image bytes: CRC must still catch corruption.
         import struct
         import zlib
