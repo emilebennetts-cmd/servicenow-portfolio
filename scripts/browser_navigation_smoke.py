@@ -935,11 +935,47 @@ def check_portfolio_review_guide(browser, width):
             require(sum(1 for r in ("recruiter", "architect", "assurance")
                         if page.locator(f"#route-{r}").is_visible()) == 1,
                     f"{width}px: route panels overlap")
-        require(page.locator(".sample").count() == 3
-                and "HOLD" in page.locator("#source-observations").inner_text(),
-                f"{width}px: withheld screenshot descriptions lost")
+        gallery = page.locator("#source-observations")
+        expected_groups = (
+            ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
+            ("Two supporting document observations", ("04", "08")),
+        )
+        expected_class = {
+            "01": "source-only", "02": "source-only", "03": "mock-only",
+            "04": "source-document", "05": "mock-only", "06": "mock-only",
+            "07": "source-only", "08": "source-document",
+        }
+        require(gallery.locator(".sample").count() == 8 and gallery.locator("img").count() == 0,
+                f"{width}px: eight withheld descriptions or no-image boundary lost")
+        for label, ids in expected_groups:
+            group = gallery.locator(f'[aria-label="{label}"]')
+            require(group.locator(".sample").count() == len(ids),
+                    f"{width}px: incorrect evidence group {label}")
+            for i, evidence_id in enumerate(ids):
+                card = group.locator(".sample").nth(i)
+                href = f"visual-evidence.html#review-rv-{evidence_id}"
+                require(card.locator(".symbol").inner_text() == f"RV-{evidence_id}"
+                        and card.locator("a").count() == 1
+                        and card.locator("a").get_attribute("href") == href
+                        and "HOLD" in card.inner_text(),
+                        f"{width}px: incorrect card/link/HOLD for RV-{evidence_id}")
+                require(("NOT A SCREENSHOT" in card.inner_text()) == (evidence_id in ("04", "08")),
+                        f"{width}px: document versus UI evidence classification lost")
+                card.locator("a").click()
+                page.wait_for_url(f"**/{href}", timeout=12000)
+                record = page.locator(f"#review-rv-{evidence_id}")
+                require(record.is_visible()
+                        and record.get_attribute("data-review-id") == f"RV-{evidence_id}"
+                        and record.get_attribute("data-source-class") == expected_class[evidence_id]
+                        and record.evaluate("(el) => el.matches(':target')")
+                        and "HOLD" in record.locator(".hold").inner_text()
+                        and "Not established" in record.inner_text(),
+                        f"{width}px: incorrect target, class or HOLD for RV-{evidence_id}")
+                page.locator('.reviewed-return a[href="portfolio-review-guide.html#source-observations"]').click()
+                page.wait_for_url("**/portfolio-review-guide.html#source-observations", timeout=12000)
+                require(gallery.is_visible(), f"{width}px: gallery return navigation failed")
         require(not outbound, f"{width}px: reviewer guide unexpectedly contacted remote hosts")
-        print(f"PASS {width}px: reviewer routes, accessible state, bounds and publication HOLD")
+        print(f"PASS {width}px: reviewer routes, eight classified deep links, return navigation, bounds and publication HOLD")
     finally:
         page.close()
 
