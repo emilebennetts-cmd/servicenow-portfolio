@@ -947,6 +947,40 @@ def check_portfolio_review_guide(browser, width):
         }
         require(gallery.locator(".sample").count() == 8 and gallery.locator("img").count() == 0,
                 f"{width}px: eight withheld descriptions or no-image boundary lost")
+        # The filter changes visibility only; publication and record identities stay fixed.
+        filter_status = gallery.locator("#evidence-filter-status")
+        for kind, expected_ids in (
+            ("source-only", {"RV-01", "RV-02", "RV-07"}),
+            ("mock-only", {"RV-03", "RV-05", "RV-06"}),
+            ("source-document", {"RV-04", "RV-08"}),
+            ("all", {f"RV-{i:02d}" for i in range(1, 9)}),
+        ):
+            control = gallery.locator(f'button[data-evidence-filter="{kind}"]')
+            control.focus()
+            page.keyboard.press("Enter")
+            visible = gallery.locator(".sample:visible")
+            require(set(visible.locator(".symbol").all_inner_texts()) == expected_ids,
+                    f"{width}px: filter {kind} hides or reveals the wrong record")
+            require(filter_status.inner_text() == f"{len(expected_ids)} of 8 records shown · original images remain HOLD.",
+                    f"{width}px: evidence filter status is inaccurate")
+            require(control.get_attribute("aria-pressed") == "true"
+                    and gallery.locator('button[data-evidence-filter][aria-pressed="true"]').count() == 1,
+                    f"{width}px: filter selection accessibility contract lost")
+            require(gallery.locator(".evidence-group:visible").count() == (2 if kind == "all" else 1),
+                    f"{width}px: empty evidence group is displayed")
+            require(all("HOLD" in card for card in visible.all_inner_texts()),
+                    f"{width}px: evidence filter changed a publication boundary")
+            require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                    f"{width}px: evidence filter overflows viewport")
+        gallery.locator('button[data-evidence-filter="source-document"]').click()
+        page.emulate_media(media="print")
+        require(gallery.locator(".sample:visible").count() == 8
+                and gallery.locator("#evidence-filter").is_hidden(),
+                f"{width}px: printed gallery must include all eight records, without controls")
+        page.emulate_media(media="screen")
+        require(gallery.locator(".sample:visible").count() == 2,
+                f"{width}px: print preview must not change the selected filter")
+        gallery.locator('button[data-evidence-filter="all"]').click()
         for label, ids in expected_groups:
             group = gallery.locator(f'[aria-label="{label}"]')
             require(group.locator(".sample").count() == len(ids),
