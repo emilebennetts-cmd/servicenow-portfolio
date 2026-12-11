@@ -963,6 +963,9 @@ def check_portfolio_review_guide(browser, width):
                     f"{width}px: filter {kind} hides or reveals the wrong record")
             require(filter_status.inner_text() == f"{len(expected_ids)} of 8 records shown · original images remain HOLD.",
                     f"{width}px: evidence filter status is inaccurate")
+            require(gallery.locator("#evidence-share-link").get_attribute("href")
+                    == f"portfolio-review-guide.html?evidence={kind}#source-observations",
+                    f"{width}px: share URL does not match the selected public category")
             require(control.get_attribute("aria-pressed") == "true"
                     and gallery.locator('button[data-evidence-filter][aria-pressed="true"]').count() == 1,
                     f"{width}px: filter selection accessibility contract lost")
@@ -975,11 +978,37 @@ def check_portfolio_review_guide(browser, width):
         gallery.locator('button[data-evidence-filter="source-document"]').click()
         page.emulate_media(media="print")
         require(gallery.locator(".sample:visible").count() == 8
-                and gallery.locator("#evidence-filter").is_hidden(),
+                and gallery.locator("#evidence-filter").is_hidden()
+                and gallery.locator("#evidence-share").is_hidden(),
                 f"{width}px: printed gallery must include all eight records, without controls")
         page.emulate_media(media="screen")
         require(gallery.locator(".sample:visible").count() == 2,
                 f"{width}px: print preview must not change the selected filter")
+        # Sharing is a local, allowlisted view selector, never an approval input.
+        gallery.locator("#evidence-share-link").click()
+        page.wait_for_url("**/portfolio-review-guide.html?evidence=source-document#source-observations", timeout=12000)
+        require(set(gallery.locator(".sample:visible .symbol").all_inner_texts()) == {"RV-04", "RV-08"},
+                f"{width}px: shared document view did not reopen correctly")
+        for query, expected in (
+            ("evidence=source-only", {"RV-01", "RV-02", "RV-07"}),
+            ("evidence=mock-only", {"RV-03", "RV-05", "RV-06"}),
+            ("evidence=all", {f"RV-{i:02d}" for i in range(1, 9)}),
+            ("evidence=source-only&evidence=mock-only", {f"RV-{i:02d}" for i in range(1, 9)}),
+            ("evidence=source-only&evidence=source-only", {f"RV-{i:02d}" for i in range(1, 9)}),
+            ("evidence=approved", {f"RV-{i:02d}" for i in range(1, 9)}),
+            ("evidence=mock-only&publication=approved", {"RV-03", "RV-05", "RV-06"}),
+        ):
+            page.goto(url + "?" + query + "#source-observations", wait_until="domcontentloaded")
+            visible = gallery.locator(".sample:visible")
+            require(set(visible.locator(".symbol").all_inner_texts()) == expected
+                    and all("HOLD" in card for card in visible.all_inner_texts()),
+                    f"{width}px: unsafe or incorrect shared evidence selection")
+            expected_kind = ("source-only" if expected == {"RV-01", "RV-02", "RV-07"}
+                             else "mock-only" if expected == {"RV-03", "RV-05", "RV-06"}
+                             else "all")
+            require(gallery.locator("#evidence-share-link").get_attribute("href")
+                    == f"portfolio-review-guide.html?evidence={expected_kind}#source-observations",
+                    f"{width}px: share link reflected non-allowlisted URL state")
         gallery.locator('button[data-evidence-filter="all"]').click()
         for label, ids in expected_groups:
             group = gallery.locator(f'[aria-label="{label}"]')
