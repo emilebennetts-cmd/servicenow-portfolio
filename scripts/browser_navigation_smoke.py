@@ -935,6 +935,36 @@ def check_portfolio_review_guide(browser, width):
             require(sum(1 for r in ("recruiter", "architect", "assurance")
                         if page.locator(f"#route-{r}").is_visible()) == 1,
                     f"{width}px: route panels overlap")
+        # Four technical-review decisions are source-backed scenarios, not new native proof.
+        design = page.locator("#technical-design-review")
+        design_cards = design.locator("article.card")
+        require(design.is_visible() and design_cards.count() == 4,
+                f"{width}px: technical design review is missing or incomplete")
+        require(design_cards.locator("h3").all_inner_texts() == [
+                    "Keep the finding traceable.",
+                    "Enforce the engagement boundary.",
+                    "Fail closed when external access is absent.",
+                    "Do not turn a missing test into a green gate."],
+                f"{width}px: technical decision headings changed")
+        require(all("Decision:" in card and "Acceptance:" in card
+                    for card in design_cards.all_inner_texts()),
+                f"{width}px: technical review lacks decision or acceptance criteria")
+        require(design.locator("article.card a").evaluate_all(
+                    "(links) => links.map(link => link.getAttribute('href'))") == [
+                    "finding-to-release-handoff.html", "workbench-source-dev-gap-board.html",
+                    "integration-contract-lab.html", "diagnostic-gate-closure-lab.html",
+                    "entitlement-readiness.html"],
+                f"{width}px: technical review evidence links changed")
+        require(all(label in design.locator(".notice").inner_text()
+                    for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
+                and design.locator("img").count() == 0,
+                f"{width}px: technical review evidence boundary changed")
+        page.locator('header a[href="#technical-design-review"]').click()
+        page.wait_for_url("**/#technical-design-review" if url.endswith("/") else
+                          "**/portfolio-review-guide.html#technical-design-review", timeout=12000)
+        require(design.evaluate("(element) => element.matches(':target')")
+                and page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                f"{width}px: technical review navigation or responsive layout failed")
         gallery = page.locator("#source-observations")
         expected_groups = (
             ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
