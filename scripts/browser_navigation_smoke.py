@@ -965,6 +965,35 @@ def check_portfolio_review_guide(browser, width):
         require(design.evaluate("(element) => element.matches(':target')")
                 and page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
                 f"{width}px: technical review navigation or responsive layout failed")
+        # CMDB interview practice is a fictional acceptance design, never a native result.
+        practice = page.locator("#cmdb-interview-practice")
+        cards = practice.locator("article.card")
+        require(practice.is_visible() and cards.count() == 4,
+                f"{width}px: CMDB practice cards missing")
+        require(cards.locator("h3").all_inner_texts() == [
+                    "Two cloud sources create apparent duplicates.",
+                    "A lower-authority feed overwrites trusted attributes.",
+                    "Stale servers appear in service impact analysis.",
+                    "Make the result defensible."],
+                f"{width}px: CMDB practice topics changed")
+        require(all(all(label in card for label in ("Investigate:", "Design:", "Acceptance:"))
+                    for card in cards.all_inner_texts()[:3]),
+                f"{width}px: CMDB practice lacks explicit test criteria")
+        require(practice.locator("article.card a").evaluate_all(
+                    "(links) => links.map(link => link.getAttribute('href'))") == [
+                    "cmdb-ire-assurance.html", "cmdb-ire-assurance.html",
+                    "finding-to-release-handoff.html", "workbench-source-dev-gap-board.html",
+                    "entitlement-readiness.html"],
+                f"{width}px: CMDB practice links changed")
+        require(all(label in practice.locator(".notice").inner_text()
+                    for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
+                and practice.locator("img, iframe").count() == 0,
+                f"{width}px: CMDB practice evidence boundary changed")
+        page.locator('header a[href="#cmdb-interview-practice"]').click()
+        page.wait_for_url("**/portfolio-review-guide.html#cmdb-interview-practice", timeout=12000)
+        require(practice.evaluate("(element) => element.matches(':target')")
+                and page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                f"{width}px: CMDB practice navigation or responsive layout failed")
         gallery = page.locator("#source-observations")
         expected_groups = (
             ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
