@@ -994,6 +994,38 @@ def check_portfolio_review_guide(browser, width):
         require(practice.evaluate("(element) => element.matches(':target')")
                 and page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
                 f"{width}px: CMDB practice navigation or responsive layout failed")
+        # Asset-to-CI walkthrough is authored guidance, not an executed native fixture.
+        asset_design = page.locator("#asset-ci-design-review")
+        require(asset_design.is_visible() and asset_design.locator("article.card").count() == 4,
+                f"{width}px: asset-to-CI design cards missing")
+        fixtures = asset_design.locator("details[data-fixture]")
+        require(fixtures.evaluate_all("(items) => items.map(item => item.dataset.fixture)")
+                == ["replay", "collision", "missing", "authority"],
+                f"{width}px: asset-to-CI fixture inventory changed")
+        require(fixtures.locator("summary").count() == 4,
+                f"{width}px: asset-to-CI controls missing")
+        page.locator('header a[href="#asset-ci-design-review"]').click()
+        page.wait_for_url("**/portfolio-review-guide.html#asset-ci-design-review", timeout=12000)
+        require(asset_design.evaluate("(element) => element.matches(':target')"),
+                f"{width}px: asset-to-CI navigation failed")
+        for fixture in fixtures.all():
+            require(not fixture.evaluate("(element) => element.open"),
+                    f"{width}px: fixture must start collapsed")
+            fixture.locator("summary").focus()
+            page.keyboard.press("Enter")
+            require(fixture.evaluate("(element) => element.open")
+                    and all(label in fixture.inner_text()
+                            for label in ("Input:", "Expected:", "Evidence:")),
+                    f"{width}px: fixture keyboard interaction or evidence guidance failed")
+            require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                    f"{width}px: asset-to-CI fixture overflows viewport")
+            page.keyboard.press("Enter")
+            require(not fixture.evaluate("(element) => element.open"),
+                    f"{width}px: fixture did not collapse")
+        require(all(label in asset_design.locator(".notice").inner_text()
+                    for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
+                and asset_design.locator("img, iframe").count() == 0,
+                f"{width}px: asset-to-CI evidence boundary changed")
         gallery = page.locator("#source-observations")
         expected_groups = (
             ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
