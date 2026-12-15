@@ -9,8 +9,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'change-management-implementation-lab.html'), 'utf8');
-const match = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
-assert.ok(match, 'inline script must exist');
+const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+assert.equal(scripts.length, 2, 'both inline scripts must exist');
 
 class Element {
   constructor(tag) {
@@ -41,18 +41,22 @@ const buttons = ['normal', 'standard', 'emergency'].map(model => {
   button.dataset.model = model;
   return button;
 });
+const pipelineKeys = ['identity','complete','tests','security','impact','window','rollback','policy'];
+const pipelineInputs = pipelineKeys.map(key => { const x = new Element('select'); x.dataset.pipelineGate = key; x.value = 'unknown'; return x; });
+const presets = ['eligible','missing','failed','risk','conflict'].map(key => { const x = new Element('button'); x.dataset.preset = key; return x; });
+for (const id of ['pipeline-result','pipeline-reason']) ids[id] = new Element('div');
 const downloads = [], blobs = [];
 const document = {
   body: new Element('body'),
   getElementById(id) { assert.ok(ids[id], 'unexpected ID: ' + id); return ids[id]; },
-  querySelectorAll(selector) { assert.equal(selector, '[data-model]'); return buttons; },
+  querySelectorAll(selector) { if (selector === '[data-model]') return buttons; if (selector === '[data-pipeline-gate]') return pipelineInputs; if (selector === '#pipeline-presets button') return presets; assert.fail('unexpected selector: ' + selector); },
   createElement(tag) { return new Element(tag); }
 };
 class TestBlob {
   constructor(parts, options) { this.payload = parts.join(''); this.type = options.type; blobs.push(this); }
 }
 const URL = { createObjectURL: () => 'blob:test', revokeObjectURL: () => {} };
-vm.runInNewContext(match[1], {document, URL, Blob: TestBlob, setTimeout() {}},
+for (const script of scripts) vm.runInNewContext(script, {document, URL, Blob: TestBlob, setTimeout() {}},
                    {timeout: 2000, filename: 'change-management-inline.js'});
 
 assert.equal(ids.gates.children.length, 7, 'normal criteria');
@@ -86,3 +90,13 @@ assert.equal(ids.gates.children.length, 7, 'emergency criteria');
 ids.reset.click();
 assert.match(ids.progress.textContent, /^0 of 7/);
 console.log('PASS: three model selections, reading reset, seven criteria each, fail-closed CSV and no native verification claims');
+
+assert.equal(ids['pipeline-result'].textContent, 'HOLD', 'default unknown holds');
+const expectedRoutes = ['AUTO-APPROVAL CANDIDATE','HOLD','REJECT','MANUAL REVIEW','REJECT'];
+presets.forEach((button,i)=>{button.click();assert.equal(ids['pipeline-result'].textContent,expectedRoutes[i]);});
+let candidates = 0;
+for(let n=0;n<6561;n++){let j=n;for(const input of pipelineInputs){input.value=['yes','no','unknown'][j%3];j=Math.floor(j/3)}pipelineInputs[0].events.change();if(ids['pipeline-result'].textContent==='AUTO-APPROVAL CANDIDATE'){candidates++;assert.ok(pipelineInputs.every(x=>x.value==='yes'));}}
+assert.equal(candidates,1);
+assert.match(html,/Native acceptance NOT RUN · Release HOLD · No deployment executed/);
+assert.equal(downloads.length,1,'pipeline simulator does not download or deploy');
+console.log('PASS: five presets, 6,561 evidence combinations and immutable native HOLD');
