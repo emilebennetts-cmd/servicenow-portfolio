@@ -1026,6 +1026,35 @@ def check_portfolio_review_guide(browser, width):
                     for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
                 and asset_design.locator("img, iframe").count() == 0,
                 f"{width}px: asset-to-CI evidence boundary changed")
+        # Witnessed acceptance is a source-only walkthrough; never a native gate action.
+        witness = page.locator("#witnessed-acceptance")
+        require(witness.is_visible(), f"{width}px: witnessed acceptance section missing")
+        cases = witness.locator("details[data-witness]")
+        require(cases.evaluate_all("(items) => items.map(item => item.dataset.witness)")
+                == ["target", "access", "release", "handover"],
+                f"{width}px: witnessed acceptance case inventory changed")
+        page.locator('header a[href="#witnessed-acceptance"]').click()
+        page.wait_for_url("**/portfolio-review-guide.html#witnessed-acceptance", timeout=12000)
+        require(witness.evaluate("(element) => element.matches(':target')"),
+                f"{width}px: witnessed acceptance deep link failed")
+        for case in cases.all():
+            require(not case.evaluate("(element) => element.open"),
+                    f"{width}px: witnessed case must start collapsed")
+            case.locator("summary").focus()
+            page.keyboard.press("Enter")
+            require(case.evaluate("(element) => element.open")
+                    and all(label in case.inner_text()
+                            for label in ("Failure:", "Required proof:", "Disposition:", "HOLD")),
+                    f"{width}px: witnessed case lost keyboard interaction or HOLD evidence")
+            require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                    f"{width}px: witnessed case overflows viewport")
+            page.keyboard.press("Enter")
+            require(not case.evaluate("(element) => element.open"),
+                    f"{width}px: witnessed case did not collapse")
+        require(all(label in witness.locator(".notice").inner_text()
+                    for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD", "No genuine screenshots approved"))
+                and witness.locator("img, iframe, script, form, button, input").count() == 0,
+                f"{width}px: witnessed acceptance evidence boundary changed")
         gallery = page.locator("#source-observations")
         expected_groups = (
             ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
