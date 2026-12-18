@@ -106,6 +106,35 @@ def check_case_study(browser, filename, anchor, width):
             page.locator(f"#{anchor}").evaluate("(el) => el.getBoundingClientRect().width > 0"),
             f"{filename}: architecture section is not rendered",
         )
+        if filename == "cmdb-ire-assurance.html":
+            for anchor_id, container_id, attribute, expected in (
+                ("data-manager-policy-pilot", "data-manager-pilot-cases", "data-policy-case",
+                 ["active", "unowned", "eligible", "retention"]),
+                ("dictionary-debt-review", "dictionary-debt-cases", "data-debt-case",
+                 ["concentrated", "ootb", "empty", "incomplete"]),
+            ):
+                page.locator(f'header a[href="#{anchor_id}"]').click()
+                require(page.url.endswith(f"#{anchor_id}"), f"{width}px: {anchor_id} navigation")
+                section = page.locator(f"#{anchor_id}")
+                fixtures = section.locator(f"#{container_id} details")
+                require(fixtures.count() == len(expected)
+                        and [item.get_attribute(attribute) for item in fixtures.all()] == expected,
+                        f"{width}px: {anchor_id} fixture inventory")
+                for fixture in fixtures.all():
+                    summary = fixture.locator("summary")
+                    summary.focus()
+                    summary.press("Enter")
+                    require(fixture.evaluate("(el) => el.open") and fixture.locator("p").is_visible(),
+                            f"{width}px: {anchor_id} keyboard disclosure")
+                    summary.press("Enter")
+                    require(not fixture.evaluate("(el) => el.open"),
+                            f"{width}px: {anchor_id} keyboard collapse")
+                require(all(label in section.inner_text()
+                            for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
+                        and section.locator("img, iframe").count() == 0,
+                        f"{width}px: {anchor_id} evidence boundary")
+                require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                        f"{width}px: {anchor_id} document overflow")
         print(f"PASS {width}px: {filename} document bounds, provenance and architecture link")
     finally:
         page.close()
@@ -982,7 +1011,8 @@ def check_portfolio_review_guide(browser, width):
         require(practice.locator("article.card a").evaluate_all(
                     "(links) => links.map(link => link.getAttribute('href'))") == [
                     "cmdb-ire-assurance.html", "cmdb-ire-assurance.html",
-                    "finding-to-release-handoff.html", "workbench-source-dev-gap-board.html",
+                    "finding-to-release-handoff.html", "cmdb-ire-assurance.html#data-manager-policy-pilot",
+                    "cmdb-ire-assurance.html#dictionary-debt-review", "workbench-source-dev-gap-board.html",
                     "entitlement-readiness.html"],
                 f"{width}px: CMDB practice links changed")
         require(all(label in practice.locator(".notice").inner_text()
