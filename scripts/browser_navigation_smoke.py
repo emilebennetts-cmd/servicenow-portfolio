@@ -112,6 +112,8 @@ def check_case_study(browser, filename, anchor, width):
                  ["active", "unowned", "eligible", "retention"]),
                 ("dictionary-debt-review", "dictionary-debt-cases", "data-debt-case",
                  ["concentrated", "ootb", "empty", "incomplete"]),
+                ("health-baseline-assurance", "health-baseline-cases", "data-baseline-case",
+                 ["comparable", "scope", "volume", "missing"]),
             ):
                 page.locator(f'header a[href="#{anchor_id}"]').click()
                 require(page.url.endswith(f"#{anchor_id}"), f"{width}px: {anchor_id} navigation")
@@ -129,6 +131,16 @@ def check_case_study(browser, filename, anchor, width):
                     summary.press("Enter")
                     require(not fixture.evaluate("(el) => el.open"),
                             f"{width}px: {anchor_id} keyboard collapse")
+                if anchor_id == "health-baseline-assurance":
+                    expected_text = (
+                        ("20.0%", "10.0%", "10 percentage-point"),
+                        ("20.0%", "5.0%", "HOLD comparison"),
+                        ("20.0%", "15.0%", "backlog grows by 100"),
+                        ("rate undefined", "NOT ASSESSED"),
+                    )
+                    for fixture, tokens in zip(fixtures.all(), expected_text):
+                        require(all(token in fixture.locator("p").text_content() for token in tokens),
+                                f"{width}px: health arithmetic or disposition changed")
                 require(all(label in section.inner_text()
                             for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
                         and section.locator("img, iframe").count() == 0,
@@ -1012,7 +1024,8 @@ def check_portfolio_review_guide(browser, width):
                     "(links) => links.map(link => link.getAttribute('href'))") == [
                     "cmdb-ire-assurance.html", "cmdb-ire-assurance.html",
                     "finding-to-release-handoff.html", "cmdb-ire-assurance.html#data-manager-policy-pilot",
-                    "cmdb-ire-assurance.html#dictionary-debt-review", "workbench-source-dev-gap-board.html",
+                    "cmdb-ire-assurance.html#dictionary-debt-review", "cmdb-ire-assurance.html#health-baseline-assurance",
+                    "workbench-source-dev-gap-board.html",
                     "entitlement-readiness.html"],
                 f"{width}px: CMDB practice links changed")
         require(all(label in practice.locator(".notice").inner_text()
