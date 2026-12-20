@@ -114,6 +114,8 @@ def check_case_study(browser, filename, anchor, width):
                  ["concentrated", "ootb", "empty", "incomplete"]),
                 ("health-baseline-assurance", "health-baseline-cases", "data-baseline-case",
                  ["comparable", "scope", "volume", "missing"]),
+                ("source-precedence-assurance", "source-precedence-cases", "data-precedence-case",
+                 ["fresh", "stale", "specific", "dynamic", "null", "history"]),
             ):
                 page.locator(f'header a[href="#{anchor_id}"]').click()
                 require(page.url.endswith(f"#{anchor_id}"), f"{width}px: {anchor_id} navigation")
@@ -141,6 +143,18 @@ def check_case_study(browser, filename, anchor, width):
                     for fixture, tokens in zip(fixtures.all(), expected_text):
                         require(all(token in fixture.locator("p").text_content() for token in tokens),
                                 f"{width}px: health arithmetic or disposition changed")
+                if anchor_id == "source-precedence-assurance":
+                    expected_text = (
+                        ("priority 100", "priority 200", "PROTECT."),
+                        ("72 hours", "48-hour", "FALLBACK CANDIDATE"),
+                        ("ATTRIBUTE RULE FIRST",),
+                        ("DYNAMIC RULE FIRST",),
+                        ("PROTECT NON-NULL",),
+                        ("HOLD PREDICTION",),
+                    )
+                    for fixture, tokens in zip(fixtures.all(), expected_text):
+                        require(all(token in fixture.locator("p").text_content() for token in tokens),
+                                f"{width}px: source precedence disposition changed")
                 require(all(label in section.inner_text()
                             for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
                         and section.locator("img, iframe").count() == 0,
@@ -1022,7 +1036,7 @@ def check_portfolio_review_guide(browser, width):
                 f"{width}px: CMDB practice lacks explicit test criteria")
         require(practice.locator("article.card a").evaluate_all(
                     "(links) => links.map(link => link.getAttribute('href'))") == [
-                    "cmdb-ire-assurance.html", "cmdb-ire-assurance.html",
+                    "cmdb-ire-assurance.html", "cmdb-ire-assurance.html#source-precedence-assurance",
                     "finding-to-release-handoff.html", "cmdb-ire-assurance.html#data-manager-policy-pilot",
                     "cmdb-ire-assurance.html#dictionary-debt-review", "cmdb-ire-assurance.html#health-baseline-assurance",
                     "workbench-source-dev-gap-board.html",
