@@ -116,6 +116,8 @@ def check_case_study(browser, filename, anchor, width):
                  ["comparable", "scope", "volume", "missing"]),
                 ("source-precedence-assurance", "source-precedence-cases", "data-precedence-case",
                  ["fresh", "stale", "specific", "dynamic", "null", "history"]),
+                ("service-impact-assurance", "service-impact-cases", "data-impact-case",
+                 ["confirmed", "shared", "nonprod", "stale", "cycle"]),
             ):
                 page.locator(f'header a[href="#{anchor_id}"]').click()
                 require(page.url.endswith(f"#{anchor_id}"), f"{width}px: {anchor_id} navigation")
@@ -155,6 +157,15 @@ def check_case_study(browser, filename, anchor, width):
                     for fixture, tokens in zip(fixtures.all(), expected_text):
                         require(all(token in fixture.locator("p").text_content() for token in tokens),
                                 f"{width}px: source precedence disposition changed")
+                if anchor_id == "service-impact-assurance":
+                    expected_text = (("INCLUDE CANDIDATE", "does not guarantee an outage"),
+                                     ("REVIEW BOTH", "Do not count"),
+                                     ("DO NOT INFER", "display-name similarity"),
+                                     ("HOLD IMPACT CLAIM", "not proof of no impact"),
+                                     ("NOT ASSESSED", "partial coverage"))
+                    for fixture, tokens in zip(fixtures.all(), expected_text):
+                        require(all(token in fixture.locator("p").text_content() for token in tokens),
+                                f"{width}px: service impact disposition changed")
                 require(all(label in section.inner_text()
                             for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD"))
                         and section.locator("img, iframe").count() == 0,
@@ -1023,22 +1034,24 @@ def check_portfolio_review_guide(browser, width):
         # CMDB interview practice is a fictional acceptance design, never a native result.
         practice = page.locator("#cmdb-interview-practice")
         cards = practice.locator("article.card")
-        require(practice.is_visible() and cards.count() == 4,
+        require(practice.is_visible() and cards.count() == 5,
                 f"{width}px: CMDB practice cards missing")
         require(cards.locator("h3").all_inner_texts() == [
                     "Two cloud sources create apparent duplicates.",
                     "A lower-authority feed overwrites trusted attributes.",
                     "Stale servers appear in service impact analysis.",
+                    "A shared database appears on multiple service maps.",
                     "Make the result defensible."],
                 f"{width}px: CMDB practice topics changed")
         require(all(all(label in card for label in ("Investigate:", "Design:", "Acceptance:"))
-                    for card in cards.all_inner_texts()[:3]),
+                    for card in cards.all_inner_texts()[:4]),
                 f"{width}px: CMDB practice lacks explicit test criteria")
         require(practice.locator("article.card a").evaluate_all(
                     "(links) => links.map(link => link.getAttribute('href'))") == [
                     "cmdb-ire-assurance.html", "cmdb-ire-assurance.html#source-precedence-assurance",
                     "finding-to-release-handoff.html", "cmdb-ire-assurance.html#data-manager-policy-pilot",
-                    "cmdb-ire-assurance.html#dictionary-debt-review", "cmdb-ire-assurance.html#health-baseline-assurance",
+                    "cmdb-ire-assurance.html#dictionary-debt-review", "cmdb-ire-assurance.html#service-impact-assurance",
+                    "cmdb-ire-assurance.html#health-baseline-assurance",
                     "workbench-source-dev-gap-board.html",
                     "entitlement-readiness.html"],
                 f"{width}px: CMDB practice links changed")
