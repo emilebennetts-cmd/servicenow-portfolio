@@ -1125,6 +1125,44 @@ def check_portfolio_review_guide(browser, width):
                     for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD", "No genuine screenshots approved"))
                 and witness.locator("img, iframe, script, form, button, input").count() == 0,
                 f"{width}px: witnessed acceptance evidence boundary changed")
+        # Persona isolation fixtures are static policy examples, not actual native tests.
+        role_lab = page.locator("#role-isolation-assurance")
+        page.locator('header a[href="#role-isolation-assurance"]').click()
+        page.wait_for_url("**/portfolio-review-guide.html#role-isolation-assurance", timeout=12000)
+        require(role_lab.evaluate("(element) => element.matches(':target')"),
+                f"{width}px: role isolation deep link failed")
+        role_cases = role_lab.locator("details[data-role-case]")
+        require(role_cases.evaluate_all("(items) => items.map(item => item.dataset.roleCase)")
+                == ["own", "cross", "review", "norole", "ownerless"],
+                f"{width}px: role case inventory changed")
+        expected_role_proof = (
+            ("ownership field", "independent post-state"),
+            ("direct requests", "target value remains unchanged"),
+            ("defined review action", "distinct audit identities"),
+            ("all applicable entry points", "no restricted payload"),
+            ("Fail closed", "unchanged ownership"),
+        )
+        for case, tokens in zip(role_cases.all(), expected_role_proof):
+            require(not case.evaluate("(element) => element.open"),
+                    f"{width}px: role case must start collapsed")
+            case.locator("summary").focus()
+            page.keyboard.press("Enter")
+            require(case.evaluate("(element) => element.open")
+                    and all(label.lower() in case.inner_text().lower()
+                            for label in ("Fixture:", "Expected:", "Proof:", *tokens)),
+                    f"{width}px: role case lost keyboard access or expected security proof")
+            require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                    f"{width}px: role case overflows viewport")
+            page.keyboard.press("Enter")
+            require(not case.evaluate("(element) => element.open"),
+                    f"{width}px: role case did not collapse")
+        require(role_lab.locator("#role-evidence-checklist").count() == 1
+                and all(label in role_lab.inner_text()
+                        for label in ("SOURCE-ONLY", "MOCK-ONLY", "NOT RUN / HOLD",
+                                      "Zero new DEV-VERIFIED", "PRODUCTION-VERIFIED",
+                                      "ATF rollback is not evidence"))
+                and role_lab.locator("img, iframe, script, form, button, input").count() == 0,
+                f"{width}px: role isolation evidence or no-native-execution boundary changed")
         gallery = page.locator("#source-observations")
         expected_groups = (
             ("Six reviewed UI capture observations", ("01", "02", "03", "05", "06", "07")),
