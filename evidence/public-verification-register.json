@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_utc": "2026-11-21T11:49:34.787Z",
+  "updated_utc": "2026-12-22T01:07:41Z",
   "purpose": "Public, non-sensitive verification register; not a deployment attestation",
   "classification_definitions": {
     "source-only": "Claim supported by source documentation or code, without independent runtime execution",
@@ -973,6 +973,24 @@
       "runtime_verification": "Browser-local selected-version comparison and HOLD-only CSV are illustrative. Dated 2026 DEV statements in underlying documents are historical, not independently rerun. Native DEV NOT RUN; current Production NOT RUN. Snapshot match is not deployed-package verification or training approval.",
       "public_screenshot_status": "No original screenshots, restricted source or Drive links. Real screenshot publication approvals 0/HOLD.",
       "page": "documentation-currency-gate.html"
+    },
+    {
+      "id": "APPLICATION-INVENTORY-20261222",
+      "title": "Ten-application dated development inventory",
+      "classification": "DEV-reported",
+      "basis": "Sanitised summary of the controlled 22 December 2026 inventory: ten active application records, nine scoped page opens and one application-record-only observation. Additional Global route excluded from scoped count.",
+      "runtime_verification": "Dated identity and rendering observations only; public record does not independently repeat native tests or establish source-to-installed parity. No full DEV acceptance or production verification.",
+      "public_screenshot_status": "Original screenshots 0 approved / HOLD; no images or private identifiers published.",
+      "page": "application-portfolio.html"
+    },
+    {
+      "id": "CONFIGURATION-MANAGEMENT-EVIDENCE-20261222",
+      "title": "Configuration Management dashboard evidence and installation identity",
+      "classification": "source-only",
+      "basis": "Original acceptance guidance grounded in dated development inventory and official Australia-release CMDB Health documentation updated 12 March 2026. Four checks cover population, metric currency, service context and application identity.",
+      "runtime_verification": "Four proposed native checks NOT RUN / HOLD. No collection, mutation, source parity, application-specific installation test or production execution established. Linked synthetic lab remains MOCK-ONLY.",
+      "public_screenshot_status": "Text-only; original screenshots 0 approved / HOLD.",
+      "page": "application-portfolio.html"
     }
   ],
   "publication_policy": "No customer information, private source, secrets or unreviewed screenshots. Source-only and mock-only claims never imply DEV or production execution. Original Workbench captures remain HOLD until image-specific publication approval."
