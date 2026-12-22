@@ -36,10 +36,24 @@ def verify(browser, base, width):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 2"), width
 
         page.locator("#classification").select_option("DEV-reported")
-        assert page.locator(".card[data-kind]").count() == 4
-        assert page.locator(".card[data-kind='DEV-reported']").count() == 4
+        reported_ids = [item["id"] for item in REGISTER["items"]
+                        if item["classification"] == "DEV-reported"]
+        assert reported_ids, "Historical DEV coverage must remain present"
+        assert page.locator(".card[data-kind]").count() == min(12, len(reported_ids))
+        assert page.locator(".card[data-kind='DEV-reported']").count() == min(12, len(reported_ids))
+        assert page.locator(".card[data-kind] .identifier").all_text_contents() == reported_ids[:12]
+        assert page.locator("#status").inner_text().startswith(f"{len(reported_ids)} of {TOTAL}")
         page.locator("#action-filter").select_option("repeat")
-        assert page.locator(".card[data-kind]").count() == 4
+        assert page.locator(".card[data-kind] .identifier").all_text_contents() == reported_ids[:12]
+        assert page.locator("#status").inner_text().startswith(f"{len(reported_ids)} of {TOTAL}")
+        with page.expect_download() as reported_pending:
+            page.locator("#download").click()
+        reported = json.loads(Path(reported_pending.value.path()).read_text(encoding="utf-8"))
+        assert [entry["id"] for entry in reported["items"]] == reported_ids
+        assert all(entry["next_gate"] == "repeat" and entry["classification"] == "DEV-reported"
+                   for entry in reported["items"])
+        assert reported["release_state"] == "HOLD"
+        assert reported["independent_native_verification"] is False
         page.locator("#search").fill("NO-MATCH-EXISTING-CLAIM")
         assert page.locator(".card[data-kind]").count() == 0
         assert page.locator("#download").is_disabled()
