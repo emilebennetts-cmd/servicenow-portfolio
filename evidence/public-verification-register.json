@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_utc": "2026-12-22T22:17:31Z",
+  "updated_utc": "2026-12-23T22:36:24Z",
   "purpose": "Public, non-sensitive verification register; not a deployment attestation",
   "classification_definitions": {
     "source-only": "Claim supported by source documentation or code, without independent runtime execution",
@@ -999,6 +999,15 @@
       "basis": "Original five-check acceptance guidance based on the controlled 22 December development inventory and official Knowledge Management user criteria guidance dated 12 March 2026. Covers identity, source access, ingestion replay, learner isolation and handover.",
       "runtime_verification": "All five native acceptance checks NOT RUN / HOLD. Dated interface observations do not establish ingestion, learner ownership resolution, functional acceptance or production operation.",
       "public_screenshot_status": "Text-only; original screenshots 0 approved / HOLD.",
+      "page": "application-portfolio.html"
+    },
+    {
+      "id": "ZERO-FOOTPRINT-ROUTE-20261224",
+      "title": "Zero Footprint permitted evidence route decision exercise",
+      "classification": "mock-only",
+      "basis": "Controlled development inventory dated 22 December and earlier source/offline acceptance records distinguish strict manual engagement from separately approved collection. Original fictional decision model; application access guidance checked 24 December.",
+      "runtime_verification": "16 deterministic decision combinations checked in authoring code. Browser and native execution not independently verified. No real consent, instance calls, deployment or production acceptance; every scenario retains native HOLD.",
+      "public_screenshot_status": "Text-only interactive example; original screenshots remain HOLD.",
       "page": "application-portfolio.html"
     }
   ],
