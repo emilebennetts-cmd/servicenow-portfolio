@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "updated_utc": "2026-12-23T22:36:24Z",
+  "updated_utc": "2026-12-24T22:05:40Z",
   "purpose": "Public, non-sensitive verification register; not a deployment attestation",
   "classification_definitions": {
     "source-only": "Claim supported by source documentation or code, without independent runtime execution",
@@ -1008,6 +1008,15 @@
       "basis": "Controlled development inventory dated 22 December and earlier source/offline acceptance records distinguish strict manual engagement from separately approved collection. Original fictional decision model; application access guidance checked 24 December.",
       "runtime_verification": "16 deterministic decision combinations checked in authoring code. Browser and native execution not independently verified. No real consent, instance calls, deployment or production acceptance; every scenario retains native HOLD.",
       "public_screenshot_status": "Text-only interactive example; original screenshots remain HOLD.",
+      "page": "application-portfolio.html"
+    },
+    {
+      "id": "SERVICE-ASSURANCE-PREFLIGHT-20261225",
+      "title": "Service assurance impact evidence preflight",
+      "classification": "mock-only",
+      "basis": "Original fictional five-receipt decision exercise informed by dated application-record-only inventory and official Event Management impact, setup and Service Mapping documentation.",
+      "runtime_verification": "32 deterministic input combinations passed in authoring-code checks; browser regression pending. Native acceptance NOT RUN / HOLD. No actual alert, CI, service health calculation, operational approval, or production verification.",
+      "public_screenshot_status": "No images or private identifiers added; original screenshots remain HOLD.",
       "page": "application-portfolio.html"
     }
   ],
