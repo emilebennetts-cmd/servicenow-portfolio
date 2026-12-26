@@ -213,6 +213,17 @@ threshold.addEventListener('change',render);scenario.addEventListener('change',r
 </section>
 <p class="note"><strong>Acceptance boundary:</strong> Native Incident routing, ATF, live collectors, restricted-persona ACL tests, operational acceptance and production verification remain unestablished. No real customer data or screenshots are included. <a href="releases/2026-11-26-incident-pilot-evidence.md">Read the sanitised release note</a>.</p>
 </section>
+<section id="visual-to-runtime-acceptance" aria-labelledby="visual-to-runtime-title">
+<p class="eyebrow">27 December 2026 · SOURCE-ONLY · historical visual observations</p>
+<h2 id="visual-to-runtime-title">From visible controls to independently tested outcomes</h2>
+<p>Two privately inspected historical images show the collection coverage and report/export interfaces using illustrative data. Neither proves native execution. Use the following review path to turn each observation into a bounded test, without confusing a populated screen with a successful assessment.</p>
+<div class="grid">
+<article class="card"><h3>01 · Modules &amp; Coverage</h3><p><strong>Observed:</strong> validated-run counters and module coverage bars.</p><p><strong>Native test:</strong> capture the selected population and collector version; run an authorised synthetic collection; reconcile accepted, rejected and not-assessed modules to the original receipt. Rejected or missing evidence must not imply healthy status.</p><p><strong>Required evidence:</strong> execution receipt, input/output validation, count reconciliation and an independent review.</p></article>
+<article class="card"><h3>02 · Report &amp; Export</h3><p><strong>Observed:</strong> assessment summary and HTML/JSON export controls.</p><p><strong>Native test:</strong> generate an output from a bounded synthetic assessment, independently reopen it and reconcile included and excluded findings, source revision and limitations. Test a restricted persona separately. The report must not invent causation or approval.</p><p><strong>Required evidence:</strong> generated output, read-back, access test and accountable acceptance.</p></article>
+</div>
+<p class="note"><strong>NOT RUN / HOLD.</strong> These are test designs, not results. No original screenshot is public. The two observations may overlap earlier reviewed samples and do not increase the unique-asset count. See <a href="visual-evidence.html#dec26-review">the dated visual observations</a> and <a href="screenshot-publication-gate.html">the screenshot approval gate</a>.</p>
+<p>For comparison, native <a href="https://www.servicenow.com/docs/r/platform-administration/instance-scan/hs-review-scans.html">Instance Scan review</a> separates the run result from its findings; the <a href="https://www.servicenow.com/docs/r/platform-administration/instance-scan/hs-results.html">result record</a> includes executed checks, failures and logs. This is a reference control, not an assertion that the Workbench invokes Instance Scan.</p>
+</section>
 <section id="evidence"><h2>Evidence register &amp; verification</h2><div id="dev-verification-checkpoint" class="card" aria-labelledby="dev-checkpoint-title">
 <p class="eyebrow">DEV-VERIFIED · application inventory · 25 November 2026</p>
 <h3 id="dev-checkpoint-title">Current evidence and next native check</h3>
