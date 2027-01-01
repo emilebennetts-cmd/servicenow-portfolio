@@ -337,7 +337,14 @@ apply('draft');
 <tr><td>Restored draft when switching engagements within the same tab</td><td>Persistence through refresh without export and re-import</td></tr>
 <tr><td>Unchanged follow-up remained unresolved</td><td>Proven remediation and business acceptance</td></tr>
 </tbody></table></div>
-<p><strong>Known limitation:</strong> the second handoff included six cumulative snapshots from the shared training session, not just its own observations. Treat isolation of evidence by engagement and source as a release acceptance requirement before any client use. Draft plans were not approved and execution remained disabled.</p>
+<h3>Evidence isolation: an unresolved release gate</h3>
+<p>The historical walkthrough reports that the second handoff may have included evidence from the first engagement. A subsequent review of the recovered screenshots distinguishes a Diagnostic session counter from the Delivery draft counter; the screenshots do not establish the actual exported payload.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="Evidence isolation observations and limitations"><table><thead><tr><th scope="col">Historical UI observation</th><th scope="col">What it establishes</th><th scope="col">What it does not establish</th></tr></thead><tbody>
+<tr><td>Diagnostic review: six evidence snapshots</td><td>Cumulative session counter was displayed</td><td>Which snapshots were selected or exported for an engagement</td></tr>
+<tr><td>Delivery remediation draft: zero snapshots in the current tab</td><td>The visible tab counter and unapproved plan</td><td>Whether a prior export contained cross-engagement evidence</td></tr>
+<tr><td>Delivery working-draft view: first engagement context, no live connection</td><td>Explicit instruction to export before refreshing</td><td>Durable persistence, completed release gates or execution</td></tr>
+</tbody></table></div>
+<p><strong>Acceptance requirement:</strong> reproduce two isolated synthetic engagements, compare their actual export payloads against authorised source references, and test re-import, refresh, duplicate prevention and denied access. Reject mismatched provenance server-side before any client use. The original replay payload has not been recovered, so the reported issue remains open rather than confirmed or resolved. Draft plans were not approved and execution remained disabled.</p>
 <p>Fourteen embedded capture views from the dated walkthrough were reviewed privately. No original screenshot or source document is published here. This narrative is a historical, synthetic-input DEV demonstration summary, not a new functional or production verification. No paid scan, connector or AI capability was activated in the walkthrough; native application and custom-table rights still apply.</p>
 <p><a href="diagnostic-workbench-case-study.html#assurance-handoff-gates">Explore the Diagnostic-to-Delivery assurance gates</a>.</p>
 </section>
