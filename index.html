@@ -52,6 +52,17 @@
 }
 @media(prefers-reduced-motion:reduce){.mobile-directory,.mobile-links{scroll-behavior:auto}}
 </style>
+
+<style id="directory-progressive-disclosure-20270101">
+/* Primary routes stay visible; specialist resources remain available on demand. */
+.mobile-links .directory-more{margin-top:10px;border-top:1px solid #406078;padding-top:8px}
+.mobile-links .directory-more>summary{display:list-item;list-style:revert;white-space:normal;line-height:1.4;color:#d0ece9;padding:10px 8px;min-height:44px;border:0;border-radius:6px;font-size:.85rem}
+.mobile-links .directory-more>summary::-webkit-details-marker{display:revert}
+.mobile-links .directory-more[open]>summary{background:#183849}
+.mobile-links .directory-extra{padding:3px 0 5px 8px}
+.mobile-links .directory-extra a{border-left:1px solid #406078;border-radius:0}
+.mobile-links .directory-group>a{min-height:44px;display:flex;align-items:center}
+</style>
 </head><body><a class="skip-to-content" href="#main">Skip to main content</a><header class="top"><div class="container topinner"><a class="brand" href="#home">EB<span style="color:var(--aqua)">.</span> <b>ServiceNow</b></a><nav class="nav" aria-label="Main navigation">
   <a href="delivery-case-study.html">Delivery</a>
   <a href="diagnostic-workbench-case-study.html">Diagnostics</a>
@@ -75,6 +86,10 @@
       <h2 class="directory-heading">Workbench solutions</h2>
       <a href="delivery-case-study.html">Universal Delivery Workbench</a>
       <a href="diagnostic-workbench-case-study.html">Diagnostic Workbench 2</a>
+      <a href="cmdb-ire-assurance.html">CMDB / IRE assurance deep dive</a>
+      <a href="workbench-architecture-gallery.html">Architecture gallery</a>
+      <a href="capability-explorer.html">Capability explorer</a>
+      <details class="directory-more"><summary>More technical demonstrations (34)</summary><div class="directory-extra">
       <a href="diagnostic-workbench-case-study.html#evidence-route">Diagnostic evidence route — verified history and acceptance gaps</a>
       <a href="diagnostic-delivery-handoff-contract.html">Diagnostic → Delivery governed handoff contract</a>
       <a href="diagnostic-coverage-explorer.html">Diagnostic collector coverage &amp; evidence chain</a>
@@ -86,7 +101,6 @@
       <a href="diagnostic-gate-closure-lab.html">Diagnostic gate closure lab (synthetic)</a>
       <a href="knowledge-intelligence-acceptance-matrix.html">Knowledge Intelligence 45-module acceptance matrix (synthetic)</a>
       <a href="ki-matrix-intake.html">Knowledge Intelligence CSV intake and source-alignment review (offline · HOLD)</a>
-      <a href="cmdb-ire-assurance.html">CMDB / IRE assurance deep dive</a>
       <a href="cmdb-ire-assurance.html#csdm-ownership">CSDM 5 service ownership architecture</a>
       <a href="csdm-native-acceptance.html">CSDM 5 native acceptance preparation desk (synthetic, no approval)</a>
       <a href="cmdb-remediation-decision-lab.html">CMDB remediation decision lab (synthetic)</a>
@@ -100,20 +114,26 @@
       <a href="cmdb-source-onboarding-lab.html#native-handoff">CMDB Source Onboarding — 18-test IRE DEV handoff (MOCK-ONLY · HOLD)</a>
       <a href="major-incident-implementation-lab.html">Major Incident Implementation Lab (synthetic)</a>
       <a href="itsm-greenfield-build-sequencer.html">ITSM Greenfield Build Sequencer (synthetic)</a>
-      <a href="change-management-implementation-lab.html">Change Management Acceptance Lab (synthetic / HOLD)</a><a href="request-management-implementation-lab.html">Request Management Implementation Lab (synthetic / HOLD)</a><a href="knowledge-management-implementation-lab.html">Knowledge Management Implementation Lab (synthetic / HOLD)</a><a href="problem-management-implementation-lab.html">Problem Management Implementation Lab (synthetic / HOLD)</a><a href="incident-management-implementation-lab.html">Incident Management Implementation Lab (synthetic / HOLD)</a>
+      <a href="change-management-implementation-lab.html">Change Management Acceptance Lab (synthetic / HOLD)</a>
+      <a href="request-management-implementation-lab.html">Request Management Implementation Lab (synthetic / HOLD)</a>
+      <a href="knowledge-management-implementation-lab.html">Knowledge Management Implementation Lab (synthetic / HOLD)</a>
+      <a href="problem-management-implementation-lab.html">Problem Management Implementation Lab (synthetic / HOLD)</a>
+      <a href="incident-management-implementation-lab.html">Incident Management Implementation Lab (synthetic / HOLD)</a>
       <a href="reusable-delivery-patterns-case-study.html">Reusable delivery patterns</a>
-      <a href="pattern-library.html">Pattern library</a><a href="pattern-library.html#consumption-contract">Pattern item-consumption lab (synthetic · HOLD)</a>
+      <a href="pattern-library.html">Pattern library</a>
+      <a href="pattern-library.html#consumption-contract">Pattern item-consumption lab (synthetic · HOLD)</a>
       <a href="pattern-library-audit-trail.html">Pattern library source audit &amp; QA</a>
-      <a href="workbench-architecture-gallery.html">Architecture gallery</a>
       <a href="workbench-source-dev-gap-board.html">Workbench source-to-DEV gap board (12 native gates · HOLD)</a>
-      <a href="capability-explorer.html">Capability explorer</a>
+      </div></details>
     </div>
     <div class="directory-group">
       <h2 class="directory-heading">Evidence &amp; assurance</h2>
-      <a href="technical-evidence-register.html#claim-catalogue">Search all classified public evidence claims</a>
-      <a href="evidence-assurance-worklist.html">Evidence assurance worklist and native review gaps</a>
-      <a href="entitlement-readiness.html">Entitlement &amp; deployment readiness</a>
       <a href="visual-evidence.html">Screenshot candidate review (HOLD)</a>
+      <a href="technical-evidence-register.html#claim-catalogue">Search all classified public evidence claims</a>
+      <a href="entitlement-readiness.html">Entitlement &amp; deployment readiness</a>
+      <a href="technical-reviewer-walkthrough.html">Technical reviewer walkthrough</a>
+      <details class="directory-more"><summary>More evidence &amp; acceptance resources (13)</summary><div class="directory-extra">
+      <a href="evidence-assurance-worklist.html">Evidence assurance worklist and native review gaps</a>
       <a href="screenshot-redaction-desk.html">Private screenshot redaction desk (local-only)</a>
       <a href="screenshot-receipt-verifier.html">Screenshot SHA-256 receipt verifier (local-only)</a>
       <a href="screenshot-review-packet.html">Screenshot approval handoff checklist (HOLD-only)</a>
@@ -126,7 +146,7 @@
       <a href="native-assurance-coverage-atlas.html">Native assurance coverage: 29 Delivery + 14 Diagnostic (HOLD)</a>
       <a href="#verification-boundaries">Verification classifications</a>
       <a href="finding-to-release-handoff.html">Finding-to-release handoff</a>
-      <a href="technical-reviewer-walkthrough.html">Technical reviewer walkthrough</a>
+      </div></details>
     </div>
   </nav>
 </details></div></header>
