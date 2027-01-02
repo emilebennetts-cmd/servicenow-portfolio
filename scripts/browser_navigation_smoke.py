@@ -1763,12 +1763,70 @@ def check_diagnostic_operator_rehearsal(browser, width):
         page.close()
 
 
+def check_application_inventory(browser, width):
+    """Actual catalogue filtering, deep links, and historical case-study navigation."""
+    url = (Path(__file__).resolve().parents[1] / "application-portfolio.html").as_uri()
+    page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
+    errors, outbound = [], []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("request", lambda req: outbound.append(req.url) if req.url.startswith(("http:", "https:")) else None)
+    try:
+        cards = page.locator("#inventory-results > article:visible")
+        count = page.locator("#inventory-count")
+        empty = page.locator("#inventory-empty")
+        def check(n):
+            require(cards.count() == n and f"Showing {n} of 10" in count.inner_text(),
+                    f"{width}px: inventory count expected {n}")
+            require(empty.is_visible() == (n == 0), f"{width}px: empty state")
+        page.goto(url, wait_until="domcontentloaded")
+        check(10)
+        page.locator('a[href="?family=CMDB#application-collection"]').click()
+        check(3)
+        require(page.locator("#inventory-family").input_value() == "CMDB",
+                f"{width}px: family deep link not applied")
+        page.locator("#inventory-observation").select_option("record")
+        check(0)
+        page.locator("#inventory-reset").click()
+        check(10)
+        require(page.locator("#inventory-query").evaluate("(el) => document.activeElement === el"),
+                f"{width}px: reset did not restore search focus")
+        page.locator("#inventory-query").fill("platform health")
+        check(2)
+        require("platform health" not in page.url.lower(), f"{width}px: search text entered URL")
+        page.locator("#inventory-family").select_option("Delivery")
+        check(1)
+        page.locator("#inventory-reset").click()
+        page.goto(url + "?observation=record", wait_until="domcontentloaded")
+        check(1)
+        require("Service Assurance" in cards.first.inner_text(), f"{width}px: record-only classification")
+        page.goto(url + "?family=invalid&observation=invalid", wait_until="domcontentloaded")
+        check(10)
+        page.goto(url + "?family=Delivery&family=CMDB", wait_until="domcontentloaded")
+        check(10)
+        page.goto(url + "?family=Delivery&observation=ui", wait_until="domcontentloaded")
+        check(2)
+        require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                f"{width}px: application inventory overflow")
+        page.locator('#inventory-results article:visible a[href="delivery-case-study.html#platform-health-engagement"]').click()
+        page.wait_for_url("**/delivery-case-study.html#platform-health-engagement")
+        require(page.locator("#platform-health-engagement").count() == 1,
+                f"{width}px: historical case study anchor missing")
+        require("HISTORICAL DEV-REPORTED" in page.locator("#platform-health-engagement").inner_text(),
+                f"{width}px: historical evidence boundary missing")
+        require(not errors, f"{width}px: page errors {errors}")
+        require(not outbound, f"{width}px: unexpected outbound requests {outbound}")
+        print(f"PASS {width}px: application inventory presets, combined search, reset and case-study link")
+    finally:
+        page.close()
+
+
 def main():
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True)
         try:
             for width in VIEWPORTS:
                 check_viewport(browser, width)
+                check_application_inventory(browser, width)
                 check_portfolio_review_guide(browser, width)
                 check_native_acceptance_worksheet(browser, width)
                 check_reviewed_evidence_gallery(browser, width)
