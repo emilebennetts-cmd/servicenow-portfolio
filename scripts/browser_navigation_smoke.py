@@ -18,14 +18,72 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def check_homepage_tabs(page, width, errors):
+    """Regression for independently controlled homepage tabs (real DOM, not a fixture)."""
+    groups = (("Choose application", 3), ("Delivery features", 4), ("Diagnostic features", 3))
+    tabs = []
+    for label, count in groups:
+        group = page.get_by_role("tablist", name=label, exact=True).get_by_role("tab")
+        require(group.count() == count, f"{width}px: {label} tab inventory changed")
+        tabs.append(group)
+
+    selected = [0, 0, 0]
+
+    def verify():
+        for group_index, group in enumerate(tabs):
+            for index, tab in enumerate(group.all()):
+                active = selected[group_index] == index
+                panel_id = tab.get_attribute("aria-controls")
+                require(bool(panel_id), f"{width}px: tab lacks aria-controls")
+                panel = page.locator('[id="' + panel_id + '"]')
+                require(panel.count() == 1, f"{width}px: missing or duplicate panel {panel_id}")
+                require(panel.get_attribute("aria-labelledby") == tab.get_attribute("id"),
+                        f"{width}px: tab/panel accessible name mismatch {panel_id}")
+                require(tab.get_attribute("aria-selected") == str(active).lower()
+                        and tab.evaluate("(el) => el.tabIndex") == (0 if active else -1),
+                        f"{width}px: selection or roving tabindex mismatch {panel_id}")
+                require(panel.evaluate("(el) => el.hidden") == (not active)
+                        and panel.is_visible() == active,
+                        f"{width}px: panel visibility mismatch {panel_id}")
+        require(not errors, f"{width}px: homepage JavaScript errors: {errors}")
+
+    verify()
+    # Keep earlier groups on a non-default tab while testing later groups so
+    # that accidental cross-controller resets cannot pass unnoticed.
+    for group_index, group in enumerate(tabs):
+        last = group.count() - 1
+        group.nth(1).click()
+        selected[group_index] = 1
+        verify()
+        for key, target in (("End", last), ("ArrowRight", 0), ("ArrowLeft", last),
+                            ("Home", 0), ("ArrowRight", 1)):
+            group.nth(selected[group_index]).press(key)
+            selected[group_index] = target
+            verify()
+            require(group.nth(target).evaluate("(el) => document.activeElement === el"),
+                    f"{width}px: {key} did not move focus")
+        group.nth(selected[group_index]).press("Tab")
+        verify()  # Ordinary Tab must not select a different panel.
+
+    # Restore initial state for the existing directory smoke checks.
+    for group_index, group in enumerate(tabs):
+        group.nth(0).click()
+        selected[group_index] = 0
+        verify()
+    print(f"PASS {width}px: three independent homepage tab groups, keyboard, focus and no page errors")
+
+
 def check_viewport(browser, width):
     page = browser.new_page(
         viewport={"width": width, "height": 900},
         device_scale_factor=1,
         reduced_motion="reduce",
     )
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(INDEX_URL, wait_until="domcontentloaded", timeout=30000)
+        check_homepage_tabs(page, width, errors)
         summary = page.locator(".mobile-directory > summary")
         primary = page.locator("nav.nav")
         directory = page.locator("nav.mobile-links")
