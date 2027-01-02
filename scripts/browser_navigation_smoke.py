@@ -1792,6 +1792,22 @@ def check_application_inventory(browser, width):
                 f"{width}px: catalogue or decision-lab control exceeds viewport")
         require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
                 f"{width}px: unfiltered application inventory overflow")
+        # Preserve the authoritative native sequence and the separate analysis companion.
+        lifecycle = page.locator("#continuous-improvement-case-study .ci-flow")
+        require(lifecycle.count() == 1, f"{width}px: request architecture absent")
+        require(lifecycle.get_by_role("list", name="Documented request lifecycle").count() == 1,
+                f"{width}px: request lifecycle list semantics missing")
+        require(lifecycle.locator(".ci-flow-steps > li").count() == 4,
+                f"{width}px: native fulfillment stage count changed")
+        require(lifecycle.get_by_role("complementary", name="Linked scoped analysis").count() == 1,
+                f"{width}px: scoped analysis ownership boundary missing")
+        require(lifecycle.locator(".ci-flow-companion").evaluate(
+            "(el) => !el.closest('ol')"), f"{width}px: analysis shown as native fulfillment")
+        require(lifecycle.locator(".ci-flow-steps").evaluate(
+            "(el) => getComputedStyle(el).gridTemplateColumns.split(' ').length === (innerWidth <= 650 ? 1 : 2)"),
+                f"{width}px: incorrect responsive request architecture columns")
+        require(lifecycle.evaluate("(el) => el.scrollWidth <= el.clientWidth + 1"),
+                f"{width}px: request architecture overflow")
         page.locator('a[href="?family=CMDB#application-collection"]').click()
         check(3)
         require(page.locator("#inventory-family").input_value() == "CMDB",
