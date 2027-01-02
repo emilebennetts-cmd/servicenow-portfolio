@@ -1780,6 +1780,18 @@ def check_application_inventory(browser, width):
             require(empty.is_visible() == (n == 0), f"{width}px: empty state")
         page.goto(url, wait_until="domcontentloaded")
         check(10)
+        # KPI cards may use a horizontal flex layout on mobile, but long-form
+        # case-study panels must remain stacked and keep their controls in bounds.
+        require(page.locator("section.metric").count() > 0,
+                f"{width}px: long-form case-study panels absent")
+        require(page.locator("section.metric").evaluate_all(
+            "(els) => els.every(el => getComputedStyle(el).display === 'block')"),
+                f"{width}px: case-study panels inherited KPI flex styling")
+        require(page.locator("#inventory-filters input, #inventory-filters select, #inventory-filters button, #zero-footprint-assurance select").evaluate_all(
+            "(els) => els.every(el => { const r=el.getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; })"),
+                f"{width}px: catalogue or decision-lab control exceeds viewport")
+        require(page.evaluate("() => document.documentElement.scrollWidth <= innerWidth + 2"),
+                f"{width}px: unfiltered application inventory overflow")
         page.locator('a[href="?family=CMDB#application-collection"]').click()
         check(3)
         require(page.locator("#inventory-family").input_value() == "CMDB",
