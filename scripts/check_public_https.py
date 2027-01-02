@@ -16,6 +16,7 @@ BASE = "https://emilebennetts-cmd.github.io/servicenow-portfolio/"
 MARKER = 'name="portfolio-publish-probe" content="https-gate-v1-20261115"'
 TARGETS = {
     "index.html": MARKER,
+    "application-portfolio.html": 'id="inventory-results"',
     "delivery-release-evolution.html": 'id="package-fingerprint"',
     "diagnostic-workbench-case-study.html": 'id="diagnostic-operator"',
     "diagnostic-envelope-assurance-lab.html": 'id="download-gates"',

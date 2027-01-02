@@ -143,7 +143,7 @@ class PublicHttpsSmokeTests(unittest.TestCase):
 
     def test_release_route_set_covers_core_consulting_journey(self):
         expected = {
-            "index.html", "delivery-release-evolution.html",
+            "index.html", "application-portfolio.html", "delivery-release-evolution.html",
             "diagnostic-workbench-case-study.html", "visual-evidence.html",
             "evidence.html",
             "diagnostic-envelope-assurance-lab.html",
